@@ -384,6 +384,48 @@
             color: var(--energy-core);
         }
 
+        /* New Trading Stats Table */
+        .trading-stats-card {
+            background: var(--glass-white);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 1.5rem;
+            border: 1px solid var(--glass-border);
+            margin-top: 1.5rem;
+        }
+        
+        .trading-stats-card h3 {
+            font-family: 'Montserrat', sans-serif;
+            color: var(--starlight);
+            margin-top: 0;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .trading-stats-card h3 i {
+            margin-right: 0.8rem;
+            color: var(--energy-core);
+        }
+
+        .trading-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .trading-table th, .trading-table td {
+            padding: 0.8rem;
+            text-align: left;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .trading-table th {
+            color: rgba(255,255,255,0.7);
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        
         /* Responsive Adjustments */
         @media (max-width: 992px) {
             .dashboard-container {
@@ -430,6 +472,12 @@
                     </a>
                 </li>
                 <li class="nav-item">
+                    <a href="trading.html" class="nav-link">
+                        <i class="fas fa-exchange-alt"></i>
+                        Energy Trading
+                    </a>
+                </li>
+                <li class="nav-item">
                     <a href="impact.html" class="nav-link">
                         <i class="fas fa-leaf"></i>
                         Environmental Impact
@@ -473,9 +521,9 @@
             
             <div class="analytics-highlights">
                 <div class="highlight-card">
-                    <h3>Peak Generation Hours</h3>
+                    <h3>Predicted vs. Actual</h3>
                     <div class="chart-wrapper">
-                        <canvas id="peakHoursChart"></canvas>
+                        <canvas id="predictionVsActualChart"></canvas>
                     </div>
                 </div>
                 <div class="highlight-card">
@@ -502,6 +550,27 @@
                 </div>
             </div>
             
+            <!-- New Trading Stats Table -->
+            <div class="trading-stats-card">
+                <h3><i class="fas fa-exchange-alt"></i> Trading Stats</h3>
+                <table class="trading-table">
+                    <thead>
+                        <tr>
+                            <th>Total Sold (kWh)</th>
+                            <th>Total Bought (kWh)</th>
+                            <th>Credits Earned ($)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td id="totalSold">0</td>
+                            <td id="totalBought">0</td>
+                            <td id="creditsEarned">0</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
             <div class="insights-grid">
                 <div class="insight-card">
                     <h4><i class="fas fa-lightbulb"></i> Optimal Usage Window</h4>
@@ -528,253 +597,269 @@
                 <div class="model-details">
                     <div class="model-stat">
                         <h4>Model Accuracy</h4>
-                        <p>94.7%</p>
+                        <p id="ai-accuracy">94.7%</p>
                     </div>
                     <div class="model-stat">
                         <h4>Data Points Analyzed</h4>
-                        <p>12,458</p>
+                        <p id="ai-data-points">12,458</p>
                     </div>
                     <div class="model-stat">
                         <h4>Last Trained</h4>
-                        <p>2 days ago</p>
+                        <p id="ai-last-trained">2 days ago</p>
                     </div>
                     <div class="model-stat">
                         <h4>Next Update</h4>
-                        <p>Tomorrow</p>
+                        <p id="ai-next-update">Tomorrow</p>
                     </div>
                 </div>
             </div>
         </main>
     </div>
     
-    <!-- Voice Assistant same as dashboard -->
-    
    <script>
     let analyticsData = {};
+    let charts = {};
 
-    function initCharts() {
-        // Peak Hours Chart
-        const peakHoursCtx = document.getElementById('peakHoursChart').getContext('2d');
-        const peakHoursChart = new Chart(peakHoursCtx, {
-            type: 'bar',
-            data: {
-                labels: ['6-9AM', '9AM-12PM', '12-3PM', '3-6PM', '6-9PM'],
-                datasets: [{
-                    label: 'Average Generation (kW)',
-                    data: analyticsData.peak_hours,
-                    backgroundColor: 'rgba(255, 180, 0, 0.7)',
-                    borderColor: 'rgba(255, 180, 0, 1)',
-                    borderWidth: 1
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: { display: false },
-                    tooltip: {
-                        backgroundColor: 'rgba(10, 14, 23, 0.9)',
-                        titleColor: '#FFB800',
-                        bodyColor: 'rgba(255,255,255,0.8)',
-                        borderColor: 'rgba(255,255,255,0.1)',
-                        borderWidth: 1
-                    }
+    function initCharts(data) {
+        // Predicted vs Actual Chart
+        const predVsActualCtx = document.getElementById('predictionVsActualChart').getContext('2d');
+        if (data.predicted_vs_actual) { // Check if the data exists
+            charts.predictionVsActualChart = new Chart(predVsActualCtx, {
+                type: 'line',
+                data: {
+                    labels: data.predicted_vs_actual.labels,
+                    datasets: [
+                        {
+                            label: 'Predicted',
+                            data: data.predicted_vs_actual.predicted,
+                            borderColor: '#FFB800',
+                            backgroundColor: 'rgba(255, 180, 0, 0.1)',
+                            tension: 0.3,
+                            fill: false
+                        },
+                        {
+                            label: 'Actual',
+                            data: data.predicted_vs_actual.actual,
+                            borderColor: '#00E3CC',
+                            backgroundColor: 'rgba(0, 227, 204, 0.1)',
+                            tension: 0.3,
+                            fill: false
+                        }
+                    ]
                 },
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        grid: { color: 'rgba(255,255,255,0.1)' },
-                        ticks: { color: 'rgba(255,255,255,0.7)' }
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { labels: { color: '#fff' } },
+                        tooltip: {
+                            backgroundColor: 'rgba(10, 14, 23, 0.9)',
+                            titleColor: '#FFB800',
+                            bodyColor: 'rgba(255,255,255,0.8)',
+                            borderColor: 'rgba(255,255,255,0.1)',
+                            borderWidth: 1
+                        }
                     },
-                    x: {
-                        grid: { color: 'rgba(255,255,255,0.1)' },
-                        ticks: { color: 'rgba(255,255,255,0.7)' }
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: 'rgba(255,255,255,0.1)' },
+                            ticks: { color: 'rgba(255,255,255,0.7)' }
+                        },
+                        x: {
+                            grid: { color: 'rgba(255,255,255,0.1)' },
+                            ticks: { color: 'rgba(255,255,255,0.7)' }
+                        }
                     }
                 }
-            }
-        });
+            });
+        }
 
         // Distribution Chart
         const distributionCtx = document.getElementById('distributionChart').getContext('2d');
-        const distributionChart = new Chart(distributionCtx, {
-            type: 'doughnut',
-            data: {
-                labels: ['Home Usage', 'Battery Storage', 'Grid Export'],
-                datasets: [{
-                    data: [
-                        analyticsData.distribution.home,
-                        analyticsData.distribution.battery,
-                        analyticsData.distribution.grid
-                    ],
-                    backgroundColor: [
-                        'rgba(0, 227, 204, 0.7)',
-                        'rgba(255, 180, 0, 0.7)',
-                        'rgba(255, 107, 53, 0.7)'
-                    ],
-                    borderColor: [
-                        'rgba(0, 227, 204, 1)',
-                        'rgba(255, 180, 0, 1)',
-                        'rgba(255, 107, 53, 1)'
-                    ],
-                    borderWidth: 1
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        position: 'right',
-                        labels: { color: 'rgba(255,255,255,0.8)' }
-                    },
-                    tooltip: {
-                        backgroundColor: 'rgba(10, 14, 23, 0.9)',
-                        titleColor: '#FFB800',
-                        bodyColor: 'rgba(255,255,255,0.8)',
-                        borderColor: 'rgba(255,255,255,0.1)',
-                        borderWidth: 1,
-                        callbacks: {
-                            label: function (context) {
-                                return `${context.label}: ${context.raw}%`;
-                            }
-                        }
-                    }
+        if (data.distribution) { // Check if the data exists
+            charts.distributionChart = new Chart(distributionCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Home Usage', 'Battery Storage', 'Grid Export'],
+                    datasets: [{
+                        data: [
+                            data.distribution.home,
+                            data.distribution.battery,
+                            data.distribution.grid
+                        ],
+                        backgroundColor: [
+                            'rgba(0, 227, 204, 0.7)',
+                            'rgba(255, 180, 0, 0.7)',
+                            'rgba(255, 107, 53, 0.7)'
+                        ],
+                        borderColor: [
+                            'rgba(0, 227, 204, 1)',
+                            'rgba(255, 180, 0, 1)',
+                            'rgba(255, 107, 53, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
                 },
-                cutout: '70%'
-            }
-        });
-
-        // Forecast Chart
-        const forecastCtx = document.getElementById('forecastChart').getContext('2d');
-        const forecastChart = new Chart(forecastCtx, {
-            type: 'line',
-            data: {
-                labels: ['Day 1', 'Day 2', 'Day 3', 'Day 4', 'Day 5', 'Day 6', 'Day 7'],
-                datasets: [
-                    {
-                        label: 'Predicted Generation (kWh)',
-                        data: analyticsData.forecast,
-                        borderColor: '#FFB800',
-                        backgroundColor: 'rgba(255, 180, 0, 0.1)',
-                        borderWidth: 2,
-                        tension: 0.3,
-                        fill: true
-                    },
-                    {
-                        label: 'Confidence Range',
-                        data: analyticsData.forecast.map((v, i) => v - analyticsData.confidence[i]),
-                        borderColor: 'rgba(255, 180, 0, 0.3)',
-                        backgroundColor: 'rgba(255, 180, 0, 0.05)',
-                        borderWidth: 1,
-                        borderDash: [5, 5],
-                        tension: 0.3,
-                        fill: '+1'
-                    },
-                    {
-                        label: '',
-                        data: analyticsData.forecast.map((v, i) => v + analyticsData.confidence[i]),
-                        borderColor: 'rgba(255, 180, 0, 0.3)',
-                        backgroundColor: 'rgba(255, 180, 0, 0.05)',
-                        borderWidth: 1,
-                        borderDash: [5, 5],
-                        tension: 0.3,
-                        fill: '-1'
-                    }
-                ]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        labels: {
-                            filter: item => item.text !== '',
-                            color: 'rgba(255,255,255,0.8)'
-                        }
-                    },
-                    tooltip: {
-                        backgroundColor: 'rgba(10, 14, 23, 0.9)',
-                        titleColor: '#FFB800',
-                        bodyColor: 'rgba(255,255,255,0.8)',
-                        borderColor: 'rgba(255,255,255,0.1)',
-                        borderWidth: 1,
-                        callbacks: {
-                            afterLabel: function (context) {
-                                if (context.datasetIndex === 0) {
-                                    return 'Confidence range: ±' + (analyticsData.confidence[context.dataIndex] || 0) + ' kWh';
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                            labels: { color: 'rgba(255,255,255,0.8)' }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(10, 14, 23, 0.9)',
+                            titleColor: '#FFB800',
+                            bodyColor: 'rgba(255,255,255,0.8)',
+                            borderColor: 'rgba(255,255,255,0.1)',
+                            borderWidth: 1,
+                            callbacks: {
+                                label: function (context) {
+                                    return `${context.label}: ${context.raw}%`;
                                 }
                             }
                         }
-                    }
-                },
-                scales: {
-                    y: {
-                        beginAtZero: false,
-                        title: {
-                            display: true,
-                            text: 'kWh per day',
-                            color: 'rgba(255,255,255,0.7)'
-                        },
-                        grid: { color: 'rgba(255,255,255,0.1)' },
-                        ticks: { color: 'rgba(255,255,255,0.7)' }
                     },
-                    x: {
-                        grid: { color: 'rgba(255,255,255,0.1)' },
-                        ticks: { color: 'rgba(255,255,255,0.7)' }
+                    cutout: '70%'
+                }
+            });
+        }
+
+        // Forecast Chart
+        const forecastCtx = document.getElementById('forecastChart').getContext('2d');
+        if (data.forecast && data.confidence) { // Check if the data exists
+            charts.forecastChart = new Chart(forecastCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Day 1', 'Day 2', 'Day 3', 'Day 4', 'Day 5', 'Day 6', 'Day 7'],
+                    datasets: [
+                        {
+                            label: 'Predicted Generation (kWh)',
+                            data: data.forecast,
+                            borderColor: '#FFB800',
+                            backgroundColor: 'rgba(255, 180, 0, 0.1)',
+                            borderWidth: 2,
+                            tension: 0.3,
+                            fill: true
+                        },
+                        {
+                            label: 'Confidence Range',
+                            data: data.forecast.map((v, i) => v - data.confidence[i]),
+                            borderColor: 'rgba(255, 180, 0, 0.3)',
+                            backgroundColor: 'rgba(255, 180, 0, 0.05)',
+                            borderWidth: 1,
+                            borderDash: [5, 5],
+                            tension: 0.3,
+                            fill: '+1'
+                        },
+                        {
+                            label: '',
+                            data: data.forecast.map((v, i) => v + data.confidence[i]),
+                            borderColor: 'rgba(255, 180, 0, 0.3)',
+                            backgroundColor: 'rgba(255, 180, 0, 0.05)',
+                            borderWidth: 1,
+                            borderDash: [5, 5],
+                            tension: 0.3,
+                            fill: '-1'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                filter: item => item.text !== '',
+                                color: 'rgba(255,255,255,0.8)'
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(10, 14, 23, 0.9)',
+                            titleColor: '#FFB800',
+                            bodyColor: 'rgba(255,255,255,0.8)',
+                            borderColor: 'rgba(255,255,255,0.1)',
+                            borderWidth: 1,
+                            callbacks: {
+                                afterLabel: function (context) {
+                                    if (context.datasetIndex === 0) {
+                                        return 'Confidence range: ±' + (data.confidence[context.dataIndex] || 0) + ' kWh';
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            title: {
+                                display: true,
+                                text: 'kWh per day',
+                                color: 'rgba(255,255,255,0.7)'
+                            },
+                            grid: { color: 'rgba(255,255,255,0.1)' },
+                            ticks: { color: 'rgba(255,255,255,0.7)' }
+                        },
+                        x: {
+                            grid: { color: 'rgba(255,255,255,0.1)' },
+                            ticks: { color: 'rgba(255,255,255,0.7)' }
+                        }
                     }
                 }
-            }
-        });
-
-        return { peakHoursChart, distributionChart, forecastChart };
+            });
+        }
     }
 
-    function setupForecastControls(forecastChart) {
-        document.getElementById('forecastRange').addEventListener('change', function () {
+    function updateUIElements(data) {
+        if (data.ai_info) {
+            document.getElementById('ai-accuracy').textContent = data.ai_info.accuracy;
+            document.getElementById('ai-data-points').textContent = data.ai_info.data_points.toLocaleString();
+            document.getElementById('ai-last-trained').textContent = data.ai_info.last_trained;
+            document.getElementById('ai-next-update').textContent = data.ai_info.next_update;
+        }
+        
+        // New: Update trading stats
+        if (data.trading_stats) {
+            document.getElementById('totalSold').textContent = data.trading_stats.sold;
+            document.getElementById('totalBought').textContent = data.trading_stats.bought;
+            document.getElementById('creditsEarned').textContent = data.trading_stats.credits;
+        }
+    }
+
+    function setupForecastControls() {
+        document.getElementById('forecastRange').addEventListener('change', async function () {
             const days = parseInt(this.value);
-            let labels = [];
-            let data = [];
-            let lower = [];
-            let upper = [];
-
-            const base = analyticsData.forecast[0] || 28;
-            for (let i = 1; i <= days; i++) {
-                const variation = Math.sin(i) * 2 + Math.random();
-                const value = base + variation;
-                labels.push('Day ' + i);
-                data.push(value.toFixed(1));
-                lower.push((value * 0.9).toFixed(1));
-                upper.push((value * 1.1).toFixed(1));
+            // In a real scenario, you would fetch new data for this range.
+            // For now, we simulate a change.
+            const newForecast = Array.from({ length: days }, () => Math.round(Math.random() * 5 + 12));
+            const newConfidence = Array.from({ length: days }, () => Math.round(Math.random() * 1.5 + 1.5));
+            const newLabels = Array.from({ length: days }, (_, i) => `Day ${i + 1}`);
+            
+            if (charts.forecastChart) {
+                charts.forecastChart.data.labels = newLabels;
+                charts.forecastChart.data.datasets[0].data = newForecast;
+                charts.forecastChart.data.datasets[1].data = newForecast.map((v, i) => v - newConfidence[i]);
+                charts.forecastChart.data.datasets[2].data = newForecast.map((v, i) => v + newConfidence[i]);
+                charts.forecastChart.update();
             }
-
-            forecastChart.data.labels = labels;
-            forecastChart.data.datasets[0].data = data;
-            forecastChart.data.datasets[1].data = lower;
-            forecastChart.data.datasets[2].data = upper;
-            forecastChart.update();
         });
     }
 
     document.addEventListener('DOMContentLoaded', function () {
-        fetch("http://localhost:5000/api/analytics")
+        fetch("http://127.0.0.1:5000/api/analytics")
             .then(res => res.json())
             .then(data => {
                 analyticsData = data;
-
-                // Inject AI model info
-                document.querySelector('.model-stat:nth-child(1) p').textContent = analyticsData.ai_info.accuracy;
-                document.querySelector('.model-stat:nth-child(2) p').textContent = analyticsData.ai_info.data_points.toLocaleString();
-                document.querySelector('.model-stat:nth-child(3) p').textContent = analyticsData.ai_info.last_trained;
-                document.querySelector('.model-stat:nth-child(4) p').textContent = analyticsData.ai_info.next_update;
-
-                const charts = initCharts();
-                setupForecastControls(charts.forecastChart);
+                initCharts(analyticsData);
+                updateUIElements(analyticsData);
+                setupForecastControls();
             })
             .catch(err => {
                 console.error("Failed to load backend analytics data.", err);
             });
     });
 </script>
-
 </body>
 </html>

@@ -370,6 +370,25 @@
             font-weight: 600;
         }
         
+        /* New custom alert */
+        .custom-alert {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            padding: 20px;
+            background: #111;
+            color: #fff;
+            border: 2px solid var(--energy-core);
+            border-radius: 10px;
+            z-index: 1000;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.5);
+            font-family: 'Open Sans', sans-serif;
+            text-align: center;
+            max-width: 80%;
+            display: none;
+        }
+        
         /* Responsive Adjustments */
         @media (max-width: 992px) {
             .dashboard-container {
@@ -415,6 +434,12 @@
                         Analytics
                     </a>
                 </li>
+                <li class="nav-item ">
+                    <a href="trading.html" class="nav-link">
+                        <i class="fas fa-exchange-alt"></i>
+                        Energy Trading
+                    </a>
+                </li>
                 <li class="nav-item">
                     <a href="impact.html" class="nav-link">
                         <i class="fas fa-leaf"></i>
@@ -453,7 +478,7 @@
                         <i class="fas fa-bell"></i>
                         <span class="notification-badge">1</span>
                     </button>
-                    <span class="user-name">Jessica D.</span>
+                    <span class="user-name">MRS. AS</span>
                 </div>
             </div>
             
@@ -535,8 +560,27 @@
                     </div>
                     
                     <div class="btn-group">
-                        <button class="btn btn-primary">Save Configuration</button>
+                        <button class="btn btn-primary" onclick="saveConfiguration()">Save Configuration</button>
                         <button class="btn btn-secondary">Advanced Settings</button>
+                    </div>
+                </div>
+
+                <!-- New: System Operations Card -->
+                <div class="settings-card">
+                    <h3><i class="fas fa-tools"></i> System Operations</h3>
+                    <div class="form-check">
+                        <input type="checkbox" id="trading-enabled" class="form-check-input" checked>
+                        <label for="trading-enabled" class="form-check-label">Enable Energy Trading System</label>
+                    </div>
+                    <div class="form-group">
+                        <label for="ml-model-type">ML Model Type</label>
+                        <select id="ml-model-type" class="form-control">
+                            <option value="basic">Basic</option>
+                            <option value="advanced">Advanced</option>
+                        </select>
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="saveOperations()">Save Operations</button>
                     </div>
                 </div>
                 
@@ -559,7 +603,7 @@
                     </div>
                     
                     <div class="btn-group">
-                        <button class="btn btn-primary">Update Security</button>
+                        <button class="btn btn-primary" onclick="updateSecurity()">Update Security</button>
                     </div>
                 </div>
                 
@@ -599,7 +643,7 @@
                     </div>
                     
                     <div class="btn-group">
-                        <button class="btn btn-primary">Save Alert Settings</button>
+                        <button class="btn btn-primary" onclick="saveAlerts()">Save Alert Settings</button>
                     </div>
                 </div>
             </div>
@@ -635,143 +679,129 @@
             </div>
         </main>
     </div>
+    
+    <div id="customAlert" class="custom-alert">
+        <p id="alertMessage"></p>
+    </div>
+    
    <script>
-document.addEventListener("DOMContentLoaded", () => {
-    // Load settings from backend
-    fetch('/api/settings/get')
-        .then(res => res.json())
-        .then(data => {
-            document.getElementById("language").value = data.language;
-            document.getElementById("theme").value = data.theme;
-            document.getElementById("units").value = data.units;
-            document.getElementById("notifications").checked = data.alerts.email;
-            document.getElementById("alerts").checked = data.alerts.system;
-            document.getElementById("push-alerts").checked = data.alerts.push;
-            document.getElementById("sms-alerts").checked = data.alerts.sms;
+    const customAlert = (message) => {
+        const alertBox = document.getElementById('customAlert');
+        const alertMsg = document.getElementById('alertMessage');
+        alertMsg.textContent = message;
+        alertBox.style.display = 'block';
+        setTimeout(() => {
+            alertBox.style.display = 'none';
+        }, 3000);
+    };
+    
+    document.addEventListener("DOMContentLoaded", () => {
+        // Load settings from backend
+        fetch('http://127.0.0.1:5000/api/settings/get')
+            .then(res => {
+                if (!res.ok) {
+                    throw new Error("Failed to load settings from backend.");
+                }
+                return res.json();
+            })
+            .then(data => {
+                // User Preferences
+                document.getElementById("language").value = data.preferences.language;
+                document.getElementById("theme").value = data.preferences.theme;
+                document.getElementById("units").value = data.preferences.units;
+                
+                // System Configuration
+                document.getElementById("battery-mode").value = data.system_config.battery_mode;
+                document.getElementById("export-limit").value = data.system_config.export_limit;
+                document.getElementById("storm-mode").checked = data.system_config.storm_mode;
+                document.getElementById("remote-access").checked = data.system_config.remote_access;
+                
+                // System Operations (New)
+                document.getElementById("trading-enabled").checked = data.system_operations.trading_enabled;
+                document.getElementById("ml-model-type").value = data.system_operations.ml_model_type;
+                
+                // Alert Preferences
+                document.getElementById("email-alerts").checked = data.alerts.email;
+                document.getElementById("push-alerts").checked = data.alerts.push;
+                document.getElementById("sms-alerts").checked = data.alerts.sms;
+                document.getElementById("system-alerts").checked = data.alert_types.system;
+                document.getElementById("maintenance-alerts").checked = data.alert_types.maintenance;
+                document.getElementById("weather-alerts").checked = data.alert_types.weather;
+                
+            })
+            .catch(error => {
+                console.error("Error loading settings:", error);
+                customAlert("Failed to load settings. Using defaults.");
+            });
+    });
 
-            document.getElementById("system-alerts").checked = data.alert_types.system;
-            document.getElementById("maintenance-alerts").checked = data.alert_types.maintenance;
-            document.getElementById("weather-alerts").checked = data.alert_types.weather;
-
-            document.getElementById("battery-mode").value = data.system_config.battery_mode;
-            document.getElementById("export-limit").value = data.system_config.export_limit;
-            document.getElementById("storm-mode").checked = data.system_config.storm_mode;
-            document.getElementById("remote-access").checked = data.system_config.remote_access;
-        });
-
-    // Save Preferences Button
-    document.querySelector("button.btn-primary").addEventListener("click", () => {
+    function savePreferences() {
         const preferences = {
             language: document.getElementById("language").value,
             theme: document.getElementById("theme").value,
             units: document.getElementById("units").value,
-            alerts: {
-                email: document.getElementById("notifications").checked,
-                push: document.getElementById("push-alerts").checked,
-                sms: document.getElementById("sms-alerts").checked
-            },
-            alert_types: {
-                system: document.getElementById("system-alerts").checked,
-                maintenance: document.getElementById("maintenance-alerts").checked,
-                weather: document.getElementById("weather-alerts").checked
-            }
         };
-
-        fetch('/api/settings/preferences', {
+        fetch('http://127.0.0.1:5000/api/settings/preferences', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(preferences)
         })
         .then(res => res.json())
-        .then(data => {
-            alert(data.message);
-            applyTheme(preferences.theme);
-            applyLanguage(preferences.language);
-        });
-    });
-
-    // Reset Preferences Button
-    document.querySelector("button.btn-secondary").addEventListener("click", () => {
-        fetch('/api/settings/reset', { method: 'POST' })
+        .then(data => customAlert(data.message));
+    }
+    
+    function resetPreferences() {
+        fetch('http://127.0.0.1:5000/api/settings/reset', { method: 'POST' })
             .then(res => res.json())
             .then(data => {
-                alert(data.message);
+                customAlert(data.message);
                 location.reload();
             });
-    });
-
-    // Apply theme dynamically
-    function applyTheme(theme) {
-        const body = document.body;
-        body.className = '';
-        if (theme.includes("Light")) {
-            body.style.background = "#f5f5f5";
-            body.style.color = "#111";
-        } else {
-            body.style.background = "#0A0E17";
-            body.style.color = "#fff";
-        }
     }
 
-    // Apply language from dictionary
-    function applyLanguage(lang) {
-        const dictionary = {
-            "Spanish": {
-                "System Settings": "Configuraciones del sistema",
-                "Configure your solar energy system preferences": "Configura tus preferencias del sistema solar"
-            },
-            "French": {
-                "System Settings": "Paramètres du système",
-                "Configure your solar energy system preferences": "Configurer vos préférences système solaire"
-            },
-            "German": {
-                "System Settings": "Systemeinstellungen",
-                "Configure your solar energy system preferences": "Konfigurieren Sie Ihre Solarsystemeinstellungen"
-            }
-        };
-        const translations = dictionary[lang];
-        if (!translations) return;
-
-        document.querySelectorAll("h2, p, label").forEach(el => {
-            const t = translations[el.textContent];
-            if (t) el.textContent = t;
-        });
-    }
-
-    // Password update
-    document.querySelector("button.btn-primary.update-security")?.addEventListener("click", () => {
-        const newPass = document.getElementById("password").value;
-        const confirm = document.getElementById("confirm-password").value;
-
-        fetch('/api/settings/security', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ new_password: newPass, confirm_password: confirm })
-        })
-        .then(res => res.json())
-        .then(data => alert(data.message || data.error));
-    });
-
-    // Save system configuration
-    document.querySelector("button.btn-primary:nth-of-type(2)")?.addEventListener("click", () => {
+    function saveConfiguration() {
         const config = {
             battery_mode: document.getElementById("battery-mode").value,
             export_limit: parseInt(document.getElementById("export-limit").value),
             storm_mode: document.getElementById("storm-mode").checked,
             remote_access: document.getElementById("remote-access").checked
         };
-
-        fetch('/api/settings/config', {
+        fetch('http://127.0.0.1:5000/api/settings/config', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(config)
         })
         .then(res => res.json())
-        .then(data => alert(data.message));
-    });
-
-    // Save alerts
-    document.querySelector("button.btn-primary:nth-of-type(3)")?.addEventListener("click", () => {
+        .then(data => customAlert(data.message));
+    }
+    
+    function saveOperations() {
+        const operations = {
+            trading_enabled: document.getElementById("trading-enabled").checked,
+            ml_model_type: document.getElementById("ml-model-type").value,
+        };
+        fetch('http://127.0.0.1:5000/api/settings/operations', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(operations)
+        })
+        .then(res => res.json())
+        .then(data => customAlert(data.message));
+    }
+    
+    function updateSecurity() {
+        const newPass = document.getElementById("password").value;
+        const confirm = document.getElementById("confirm-password").value;
+        fetch('http://127.0.0.1:5000/api/settings/security', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ new_password: newPass, confirm_password: confirm })
+        })
+        .then(res => res.json())
+        .then(data => customAlert(data.message || data.error));
+    }
+    
+    function saveAlerts() {
         const alerts = {
             email: document.getElementById("email-alerts").checked,
             push: document.getElementById("push-alerts").checked,
@@ -782,33 +812,31 @@ document.addEventListener("DOMContentLoaded", () => {
                 weather: document.getElementById("weather-alerts").checked
             }
         };
-
-        fetch('/api/settings/alerts', {
+        fetch('http://127.0.0.1:5000/api/settings/alerts', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(alerts)
         })
         .then(res => res.json())
-        .then(data => alert(data.message));
-    });
+        .then(data => customAlert(data.message));
+    }
 
     // 2FA mobile prompt
     document.getElementById("two-factor").addEventListener("change", () => {
         if (document.getElementById("two-factor").checked) {
             const phone = prompt("Enter your mobile number for OTP:");
             if (phone) {
-                fetch('/api/settings/2fa', {
+                fetch('http://127.0.0.1:5000/api/settings/2fa', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ phone })
                 })
                 .then(res => res.json())
-                .then(data => alert(data.message || "2FA enabled"));
+                .then(data => customAlert(data.message || "2FA enabled"));
             }
         }
     });
-});
+
 </script>
-    <!-- Voice Assistant same as dashboard -->
 </body>
 </html>

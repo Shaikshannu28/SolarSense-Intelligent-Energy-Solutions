@@ -19,16 +19,16 @@
             --glass-white: rgba(255,255,255,0.1);
             --glass-border: rgba(255,255,255,0.2);
         }
-        
+
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
         }
-        
+
         body {
             font-family: 'Open Sans', sans-serif;
-            background: 
+            background:
                 radial-gradient(circle at 20% 30%, rgba(255, 180, 0, 0.15) 0%, transparent 25%),
                 radial-gradient(circle at 80% 70%, rgba(0, 227, 204, 0.15) 0%, transparent 25%),
                 linear-gradient(to bottom, #0A0E17, #0F1A2F);
@@ -37,7 +37,7 @@
             position: relative;
             overflow-x: hidden;
         }
-        
+
         body::before {
             content: "";
             position: fixed;
@@ -51,18 +51,18 @@
             z-index: -1;
             animation: solarPulse 20s infinite alternate;
         }
-        
+
         @keyframes solarPulse {
             0% { opacity: 0.1; transform: scale(0.95); }
             100% { opacity: 0.4; transform: scale(1.05); }
         }
-        
+
         .dashboard-container {
             display: grid;
             grid-template-columns: 280px 1fr;
             min-height: 100vh;
         }
-        
+
         /* Sidebar Styles */
         .sidebar {
             background: rgba(10, 14, 23, 0.8);
@@ -73,21 +73,21 @@
             position: relative;
             z-index: 10;
         }
-        
+
         .logo {
             display: flex;
             align-items: center;
             margin-bottom: 3rem;
             padding: 0 0.5rem;
         }
-        
+
         .logo-icon {
             font-size: 2rem;
             color: var(--energy-core);
             margin-right: 1rem;
             text-shadow: 0 0 15px rgba(255, 180, 0, 0.5);
         }
-        
+
         .logo-text {
             font-family: 'Montserrat', sans-serif;
             font-size: 1.5rem;
@@ -97,12 +97,12 @@
             background-clip: text;
             color: transparent;
         }
-        
+
         .nav-menu {
             list-style: none;
             padding: 0;
         }
-        
+
         .nav-item {
             margin-bottom: 0.75rem;
             border-radius: 8px;
@@ -110,7 +110,7 @@
             position: relative;
             overflow: hidden;
         }
-        
+
         .nav-item::before {
             content: '';
             position: absolute;
@@ -121,16 +121,16 @@
             background: linear-gradient(90deg, transparent, rgba(255, 180, 0, 0.1), transparent);
             transition: 0.5s;
         }
-        
+
         .nav-item:hover::before {
             left: 100%;
         }
-        
+
         .nav-item.active {
             background: linear-gradient(90deg, rgba(255, 180, 0, 0.1), transparent);
             border-left: 3px solid var(--energy-core);
         }
-        
+
         .nav-link {
             display: flex;
             align-items: center;
@@ -140,35 +140,35 @@
             font-size: 0.95rem;
             transition: all 0.3s ease;
         }
-        
+
         .nav-link i {
             margin-right: 1rem;
             width: 20px;
             text-align: center;
             font-size: 1.1rem;
         }
-        
+
         .nav-item.active .nav-link {
             color: var(--energy-core);
         }
-        
+
         .nav-item:hover .nav-link {
             transform: translateX(5px);
         }
-        
+
         /* Main Content Styles */
         .main-content {
             padding: 2rem 3rem;
             position: relative;
         }
-        
+
         .header {
             display: flex;
             justify-content: space-between;
             align-items: center;
             margin-bottom: 2.5rem;
         }
-        
+
         .page-title h2 {
             font-family: 'Montserrat', sans-serif;
             font-size: 1.8rem;
@@ -176,18 +176,18 @@
             color: var(--starlight);
             margin-bottom: 0.5rem;
         }
-        
+
         .page-title p {
             color: rgba(255,255,255,0.7);
             font-size: 0.95rem;
         }
-        
+
         .user-profile {
             display: flex;
             align-items: center;
             gap: 1rem;
         }
-        
+
         .user-avatar {
             width: 45px;
             height: 45px;
@@ -195,11 +195,11 @@
             object-fit: cover;
             border: 2px solid var(--energy-core);
         }
-        
+
         .user-name {
             font-weight: 600;
         }
-        
+
         .notification-btn {
             background: none;
             border: none;
@@ -208,7 +208,7 @@
             cursor: pointer;
             position: relative;
         }
-        
+
         .notification-badge {
             position: absolute;
             top: -5px;
@@ -223,7 +223,7 @@
             align-items: center;
             justify-content: center;
         }
-        
+
         /* Stats Cards */
         .stats-container {
             display: grid;
@@ -231,7 +231,7 @@
             gap: 1.5rem;
             margin-bottom: 2.5rem;
         }
-        
+
         .stat-card {
             background: var(--glass-white);
             backdrop-filter: blur(10px);
@@ -243,7 +243,7 @@
             position: relative;
             overflow: hidden;
         }
-        
+
         .stat-card::after {
             content: '';
             position: absolute;
@@ -253,12 +253,12 @@
             height: 100%;
             background: radial-gradient(circle at 70% 30%, rgba(255, 180, 0, 0.05), transparent 50%);
         }
-        
+
         .stat-card:hover {
             transform: translateY(-5px);
             box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
         }
-        
+
         .stat-card h3 {
             font-size: 0.9rem;
             text-transform: uppercase;
@@ -266,7 +266,7 @@
             color: rgba(255,255,255,0.7);
             margin-bottom: 0.8rem;
         }
-        
+
         .stat-card .value {
             font-size: 1.8rem;
             font-weight: 700;
@@ -277,25 +277,25 @@
             background-clip: text;
             color: transparent;
         }
-        
+
         .stat-card .trend {
             display: flex;
             align-items: center;
             font-size: 0.85rem;
         }
-        
+
         .trend.up {
             color: var(--quantum-teal);
         }
-        
+
         .trend.down {
             color: #FF6B6B;
         }
-        
+
         .trend i {
             margin-right: 0.5rem;
         }
-        
+
         /* Charts Section */
         .charts-container {
             display: grid;
@@ -303,13 +303,13 @@
             gap: 1.5rem;
             margin-bottom: 2.5rem;
         }
-        
+
         @media (max-width: 1200px) {
             .charts-container {
                 grid-template-columns: 1fr;
             }
         }
-        
+
         .chart-card {
             background: var(--glass-white);
             backdrop-filter: blur(10px);
@@ -319,31 +319,31 @@
             border: 1px solid var(--glass-border);
             transition: all 0.3s ease;
         }
-        
+
         .chart-card:hover {
             box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
         }
-        
+
         .chart-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
             margin-bottom: 1.5rem;
         }
-        
+
         .chart-header h3 {
             font-family: 'Montserrat', sans-serif;
             font-size: 1.1rem;
             color: var(--starlight);
         }
-        
+
         .time-filter {
             background: rgba(0, 0, 0, 0.3);
             border-radius: 20px;
             padding: 0.3rem;
             display: flex;
         }
-        
+
         .time-filter button {
             background: none;
             border: none;
@@ -354,31 +354,31 @@
             color: rgba(255,255,255,0.7);
             transition: all 0.3s ease;
         }
-        
+
         .time-filter button.active {
             background: var(--energy-core);
             color: var(--cosmic-deep);
             font-weight: 600;
         }
-        
+
         .chart-wrapper {
             height: 250px;
             position: relative;
         }
-        
+
         /* Suggestions Section */
         .suggestions-container {
             display: grid;
             grid-template-columns: 2fr 1fr;
             gap: 1.5rem;
         }
-        
+
         @media (max-width: 1200px) {
             .suggestions-container {
                 grid-template-columns: 1fr;
             }
         }
-        
+
         .suggestions-card {
             background: var(--glass-white);
             backdrop-filter: blur(10px);
@@ -387,7 +387,7 @@
             padding: 1.5rem;
             border: 1px solid var(--glass-border);
         }
-        
+
         .suggestions-card h3 {
             font-family: 'Montserrat', sans-serif;
             color: var(--starlight);
@@ -396,12 +396,12 @@
             display: flex;
             align-items: center;
         }
-        
+
         .suggestions-card h3 i {
             margin-right: 0.8rem;
             color: var(--energy-core);
         }
-        
+
         .suggestion-item {
             display: flex;
             align-items: flex-start;
@@ -410,17 +410,17 @@
             border-bottom: 1px solid rgba(255,255,255,0.1);
             transition: all 0.3s ease;
         }
-        
+
         .suggestion-item:last-child {
             margin-bottom: 0;
             padding-bottom: 0;
             border-bottom: none;
         }
-        
+
         .suggestion-item:hover {
             transform: translateX(5px);
         }
-        
+
         .suggestion-icon {
             background-color: rgba(255, 180, 0, 0.1);
             color: var(--energy-core);
@@ -434,20 +434,20 @@
             flex-shrink: 0;
             font-size: 1rem;
         }
-        
+
         .suggestion-content h4 {
             margin: 0 0 0.5rem;
             font-size: 0.95rem;
             color: var(--starlight);
         }
-        
+
         .suggestion-content p {
             margin: 0;
             font-size: 0.85rem;
             color: rgba(255,255,255,0.7);
             line-height: 1.5;
         }
-        
+
         .suggestion-priority {
             display: inline-block;
             font-size: 0.7rem;
@@ -456,25 +456,25 @@
             margin-top: 0.5rem;
             font-weight: 600;
         }
-        
+
         .priority-high {
             background-color: rgba(255, 107, 53, 0.2);
             color: var(--solar-flare);
             border-left: 3px solid var(--solar-flare);
         }
-        
+
         .priority-medium {
             background-color: rgba(255, 180, 0, 0.2);
             color: var(--energy-core);
             border-left: 3px solid var(--energy-core);
         }
-        
+
         .priority-low {
             background-color: rgba(0, 227, 204, 0.2);
             color: var(--quantum-teal);
             border-left: 3px solid var(--quantum-teal);
         }
-        
+
         /* Solar Weather Map */
         .solar-weather {
             background: var(--glass-white);
@@ -485,7 +485,7 @@
             border: 1px solid var(--glass-border);
             margin-bottom: 1.5rem;
         }
-        
+
         .solar-weather h3 {
             font-family: 'Montserrat', sans-serif;
             color: var(--starlight);
@@ -494,12 +494,12 @@
             display: flex;
             align-items: center;
         }
-        
+
         .solar-weather h3 i {
             margin-right: 0.8rem;
             color: var(--energy-core);
         }
-        
+
         .weather-map {
             height: 200px;
             border-radius: 8px;
@@ -507,52 +507,52 @@
             margin-bottom: 1rem;
             position: relative;
         }
-        
+
         #solarMap {
             height: 100%;
             width: 100%;
             background: #0A0E17;
         }
-        
+
         .weather-legend {
             display: flex;
             gap: 1.5rem;
             justify-content: center;
         }
-        
+
         .legend-item {
             display: flex;
             align-items: center;
             font-size: 0.85rem;
             color: rgba(255,255,255,0.8);
         }
-        
+
         .legend-item .icon {
             width: 16px;
             height: 16px;
             border-radius: 50%;
             margin-right: 0.5rem;
         }
-        
+
         .legend-item .sun {
             background: var(--energy-core);
             box-shadow: 0 0 8px var(--energy-core);
         }
-        
+
         .legend-item .cloud {
             background: #666;
             box-shadow: 0 0 8px #666;
         }
-        
+
         .legend-item .storm {
-            background: #FF4D00;
-            box-shadow: 0 0 8px #FF4D00;
+            background: var(--solar-flare);
+            box-shadow: 0 0 8px var(--solar-flare);
         }
-        
+
         .weather-alerts {
             margin-top: 1rem;
         }
-        
+
         .alert {
             background: rgba(255, 107, 53, 0.2);
             border-left: 3px solid var(--solar-flare);
@@ -563,12 +563,79 @@
             align-items: center;
             margin-bottom: 0.5rem;
         }
-        
+
         .alert i {
             margin-right: 0.8rem;
             color: var(--solar-flare);
         }
         
+        /* New Simulation Controls */
+        .simulation-controls {
+            background: var(--glass-white);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 1.5rem;
+            border: 1px solid var(--glass-border);
+            margin-bottom: 1.5rem;
+        }
+
+        .simulation-controls h3 {
+            font-family: 'Montserrat', sans-serif;
+            color: var(--starlight);
+            margin-top: 0;
+            margin-bottom: 1rem;
+        }
+
+        .simulation-controls-group {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .simulation-controls-group label {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .simulation-controls-group select, .simulation-controls-group button {
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            border: 1px solid var(--glass-border);
+            background: rgba(0, 0, 0, 0.2);
+            color: var(--starlight);
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .simulation-controls-group select:focus, .simulation-controls-group button:focus {
+            outline: none;
+            border-color: var(--energy-core);
+        }
+
+        .simulation-controls-group button:hover {
+            background: var(--energy-core);
+            color: var(--cosmic-deep);
+        }
+
+        .simulation-controls-group .toggle-btn {
+            padding: 0.5rem 1.5rem;
+            background: var(--solar-flare);
+            color: var(--cosmic-deep);
+        }
+        
+        .simulation-controls-group .toggle-btn.off {
+            background: rgba(255, 77, 0, 0.3);
+            color: rgba(255, 255, 255, 0.7);
+        }
+        
+        .simulation-controls-group .toggle-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(255, 77, 0, 0.3);
+        }
+
         /* Voice Assistant */
         .voice-assistant {
             position: fixed;
@@ -576,7 +643,7 @@
             right: 2rem;
             z-index: 100;
         }
-        
+
         .voice-btn {
             width: 60px;
             height: 60px;
@@ -593,12 +660,12 @@
             justify-content: center;
             position: relative;
         }
-        
+
         .voice-btn:hover {
             transform: scale(1.1) translateY(-5px);
             box-shadow: 0 8px 25px rgba(255, 107, 53, 0.4);
         }
-        
+
         .voice-btn::after {
             content: '';
             position: absolute;
@@ -611,17 +678,17 @@
             animation: pulse 2s infinite;
             opacity: 0;
         }
-        
+
         .voice-btn.listening::after {
             opacity: 1;
         }
-        
+
         @keyframes pulse {
             0% { transform: scale(0.9); opacity: 0.7; }
             70% { transform: scale(1.3); opacity: 0; }
             100% { transform: scale(1.3); opacity: 0; }
         }
-        
+
         .voice-panel {
             position: absolute;
             bottom: 80px;
@@ -639,20 +706,20 @@
             transition: all 0.3s ease;
             pointer-events: none;
         }
-        
+
         .voice-panel.active {
             opacity: 1;
             transform: translateY(0);
             pointer-events: auto;
         }
-        
+
         .voice-panel p {
             margin-bottom: 1rem;
             color: var(--starlight);
             font-size: 0.9rem;
             line-height: 1.5;
         }
-        
+
         .wave-animation {
             display: flex;
             justify-content: center;
@@ -660,49 +727,49 @@
             height: 30px;
             align-items: flex-end;
         }
-        
+
         .wave-dot {
             width: 8px;
             background: var(--quantum-teal);
             border-radius: 4px;
             animation: wave 1.2s infinite ease-in-out;
         }
-        
+
         .wave-dot:nth-child(1) { height: 10px; animation-delay: 0s; }
         .wave-dot:nth-child(2) { height: 15px; animation-delay: 0.2s; }
         .wave-dot:nth-child(3) { height: 20px; animation-delay: 0.4s; }
         .wave-dot:nth-child(4) { height: 15px; animation-delay: 0.6s; }
         .wave-dot:nth-child(5) { height: 10px; animation-delay: 0.8s; }
-        
+
         @keyframes wave {
             0%, 100% { height: 10px; }
             50% { height: 20px; }
         }
-        
+
         /* Responsive Adjustments */
         @media (max-width: 992px) {
             .dashboard-container {
                 grid-template-columns: 1fr;
             }
-            
+
             .sidebar {
                 display: none;
             }
-            
+
             .main-content {
                 padding: 1.5rem;
             }
         }
-        
+
         @media (max-width: 768px) {
             .stats-container {
                 grid-template-columns: 1fr;
             }
-            
+
             .charts-container {
                 grid-template-columns: 1fr;
             }
-            
+
             .suggestions-container {
                 grid-template-columns: 1fr;
             }
@@ -732,7 +799,13 @@
                         Analytics
                     </a>
                 </li>
-                <li class="nav-item">
+                <li class="nav-item ">
+                    <a href="trading.html" class="nav-link">
+                        <i class="fas fa-exchange-alt"></i>
+                        Energy Trading
+                    </a>
+                </li>
+                <li class="nav-item"> 
                     <a href="impact.html" class="nav-link">
                         <i class="fas fa-leaf"></i>
                         Environmental Impact
@@ -758,7 +831,7 @@
                 </li>
             </ul>
         </aside>
-        
+
         <!-- Main Content Area -->
         <main class="main-content">
             <div class="header">
@@ -775,12 +848,12 @@
                     <span class="user-name">MRS.AS</span>
                 </div>
             </div>
-            
+
             <!-- Stats Cards -->
             <div class="stats-container">
                 <div class="stat-card">
                     <h3>Current Power Generation</h3>
-                    <p class="value">3.42 kW</p>
+                    <p class="value" id="genValue">3.42 kW</p>
                     <div class="trend up">
                         <i class="fas fa-arrow-up"></i>
                         <span>12% from yesterday</span>
@@ -788,7 +861,7 @@
                 </div>
                 <div class="stat-card">
                     <h3>Energy Consumed Today</h3>
-                    <p class="value">14.8 kWh</p>
+                    <p class="value" id="usageValue">14.8 kWh</p>
                     <div class="trend down">
                         <i class="fas fa-arrow-down"></i>
                         <span>5% from yesterday</span>
@@ -796,7 +869,7 @@
                 </div>
                 <div class="stat-card">
                     <h3>Battery Storage</h3>
-                    <p class="value">78%</p>
+                    <p class="value" id="batteryValue">78%</p>
                     <div class="trend up">
                         <i class="fas fa-arrow-up"></i>
                         <span>Charging at 1.2kW</span>
@@ -804,14 +877,14 @@
                 </div>
                 <div class="stat-card">
                     <h3>CO₂ Saved Today</h3>
-                    <p class="value">12.4 kg</p>
+                    <p class="value" id="co2Value">12.4 kg</p>
                     <div class="trend up">
                         <i class="fas fa-arrow-up"></i>
                         <span>Equivalent to 3 trees</span>
                     </div>
                 </div>
             </div>
-            
+
             <!-- Solar Weather Map -->
             <div class="solar-weather">
                 <h3><i class="fas fa-satellite-dish"></i> Live Solar Weather</h3>
@@ -831,22 +904,36 @@
                 </div>
             </div>
             
+            <!-- New Simulation Controls -->
+            <div class="simulation-controls">
+                <h3><i class="fas fa-cogs"></i> Simulation Controls</h3>
+                <div class="simulation-controls-group">
+                    <label for="weather-select">Simulate Weather:</label>
+                    <select id="weather-select">
+                        <option value="sunny">Sunny</option>
+                        <option value="cloudy">Cloudy</option>
+                        <option value="rainy">Rainy</option>
+                    </select>
+                    <button onclick="simulateWeather()">Apply</button>
+                    <button id="outage-toggle" class="toggle-btn off" onclick="toggleOutage()">Simulate Grid Outage</button>
+                </div>
+            </div>
+
             <!-- Charts Section -->
             <div class="charts-container">
                 <div class="chart-card">
                     <div class="chart-header">
                         <h3>Energy Generation & Usage</h3>
                         <div class="time-filter">
-                            <button class="active">24h</button>
-                            <button>7d</button>
-                            <button>30d</button>
+                            <button class="active" onclick="showChart('current')">24h</button>
+                            <button onclick="showChart('prediction')">Prediction</button>
                         </div>
                     </div>
                     <div class="chart-wrapper">
                         <canvas id="energyChart"></canvas>
                     </div>
                 </div>
-                
+
                 <div class="chart-card">
                     <div class="chart-header">
                         <h3>System Efficiency</h3>
@@ -856,12 +943,12 @@
                     </div>
                 </div>
             </div>
-            
+
             <!-- Suggestions Section -->
             <div class="suggestions-container">
                 <div class="suggestions-card">
                     <h3><i class="fas fa-robot"></i> AI Energy Suggestions</h3>
-                    
+
                     <div class="suggestion-item">
                         <div class="suggestion-icon">
                             <i class="fas fa-bolt"></i>
@@ -872,7 +959,7 @@
                             <span class="suggestion-priority priority-high">High Impact</span>
                         </div>
                     </div>
-                    
+
                     <div class="suggestion-item">
                         <div class="suggestion-icon">
                             <i class="fas fa-cloud-sun"></i>
@@ -883,7 +970,7 @@
                             <span class="suggestion-priority priority-medium">Medium Impact</span>
                         </div>
                     </div>
-                    
+
                     <div class="suggestion-item">
                         <div class="suggestion-icon">
                             <i class="fas fa-tint"></i>
@@ -895,7 +982,7 @@
                         </div>
                     </div>
                 </div>
-                
+
                 <div class="suggestions-card">
                     <h3><i class="fas fa-network-wired"></i> Grid Status</h3>
                     <div class="suggestion-item">
@@ -929,15 +1016,15 @@
             </div>
         </main>
     </div>
-    
+
     <!-- Voice Assistant -->
     <div class="voice-assistant">
         <button class="voice-btn" id="voiceBtn">
             <i class="fas fa-robot"></i>
         </button>
         <div class="voice-panel" id="voicePanel">
-            <p>Hello! I'm Sol, your solar assistant. How can I help?</p>
-            <div class="wave-animation">
+            <p id="voiceOutput">Hello! I'm Sol, your solar assistant. How can I help?</p>
+            <div class="wave-animation" id="waveAnimation">
                 <div class="wave-dot"></div>
                 <div class="wave-dot"></div>
                 <div class="wave-dot"></div>
@@ -946,10 +1033,40 @@
             </div>
         </div>
     </div>
-    
+
     <!-- Chart.js and custom JS -->
 <script>
 let energyChart, efficiencyChart, solarMap, voiceActive = false;
+let recognition;
+let speechSynthesis = window.speechSynthesis;
+let dataHistory = []; // Array to store data history for the current chart
+let currentInterval;
+let currentChartMode = 'current';
+const customAlert = (message) => {
+    // A simple custom alert box implementation
+    const alertDiv = document.createElement('div');
+    alertDiv.style.cssText = `
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        padding: 20px;
+        background: #111;
+        color: #fff;
+        border: 2px solid #FFB800;
+        border-radius: 10px;
+        z-index: 1000;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.5);
+        font-family: 'Open Sans', sans-serif;
+        text-align: center;
+        max-width: 80%;
+    `;
+    alertDiv.innerHTML = `<p>${message}</p>`;
+    document.body.appendChild(alertDiv);
+    setTimeout(() => {
+        document.body.removeChild(alertDiv);
+    }, 3000);
+};
 
 // Initialize the dashboard charts
 function initDashboardCharts() {
@@ -957,11 +1074,11 @@ function initDashboardCharts() {
     energyChart = new Chart(energyCtx, {
         type: 'line',
         data: {
-            labels: Array.from({ length: 24 }, (_, i) => `${i}:00`),
+            labels: [],
             datasets: [
                 {
                     label: 'Generation (kW)',
-                    data: Array(24).fill(0),
+                    data: [],
                     borderColor: '#00E3CC',
                     backgroundColor: 'rgba(0, 227, 204, 0.1)',
                     tension: 0.3,
@@ -969,7 +1086,7 @@ function initDashboardCharts() {
                 },
                 {
                     label: 'Usage (kW)',
-                    data: Array(24).fill(0),
+                    data: [],
                     borderColor: '#FFB800',
                     backgroundColor: 'rgba(255, 184, 0, 0.1)',
                     tension: 0.3,
@@ -1015,9 +1132,32 @@ function initMap(weather) {
             attribution: '&copy; OpenStreetMap contributors'
         }).addTo(solarMap);
     }
+    
+    // Clear previous circles
+    solarMap.eachLayer(layer => {
+        if (layer instanceof L.Circle) {
+            solarMap.removeLayer(layer);
+        }
+    });
 
-    let color = weather === 'sunny' ? '#FFB800' : (weather === 'cloudy' ? '#888' : '#FF4D00');
-    let glow = weather === 'sunny' ? '#FFD700' : (weather === 'cloudy' ? '#AAA' : '#FF4D00');
+    let color, glow;
+    switch (weather) {
+        case 'sunny':
+            color = '#FFB800';
+            glow = '#FFD700';
+            break;
+        case 'cloudy':
+            color = '#888';
+            glow = '#AAA';
+            break;
+        case 'rainy':
+            color = '#0066CC';
+            glow = '#0099FF';
+            break;
+        default:
+            color = '#FFB800';
+            glow = '#FFD700';
+    }
 
     L.circle([20.5937, 78.9629], {
         color: color,
@@ -1027,56 +1167,239 @@ function initMap(weather) {
     }).addTo(solarMap);
 }
 
-// Voice Assistant
+// Voice Assistant Logic
 function initVoiceAssistant() {
     const btn = document.getElementById("voiceBtn");
     const panel = document.getElementById("voicePanel");
+    const output = document.getElementById("voiceOutput");
+    const waveAnimation = document.getElementById("waveAnimation");
+    
+    // Check for browser support
+    if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+        console.error("Speech recognition is not supported in this browser.");
+        btn.style.display = 'none'; // Hide button if not supported
+        return;
+    }
+    
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    recognition = new SpeechRecognition();
+    recognition.continuous = false;
+    recognition.lang = 'en-US';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
 
+    // Start listening
+    recognition.onstart = () => {
+        btn.classList.add("listening");
+        panel.classList.add("active");
+        output.textContent = "Listening...";
+        waveAnimation.style.display = 'flex';
+    };
+
+    // Stop listening
+    recognition.onend = () => {
+        btn.classList.remove("listening");
+        waveAnimation.style.display = 'none';
+        
+        // This is the bug fix: reset the voiceActive flag
+        voiceActive = false;
+        
+        // Timeout to automatically hide the panel after speaking
+        setTimeout(() => {
+            panel.classList.remove("active");
+        }, 3000);
+    };
+
+    // Handle speech recognition result
+    recognition.onresult = async (event) => {
+        const transcript = event.results[0][0].transcript;
+        console.log('User said:', transcript);
+        output.textContent = `You said: "${transcript}"`;
+        
+        // Send the query to the backend
+        try {
+            const res = await fetch('http://127.0.0.1:5000/api/voice-query', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ query: transcript })
+            });
+            const data = await res.json();
+            const responseText = data.response;
+            output.textContent = responseText;
+            speak(responseText);
+        } catch (error) {
+            console.error('Error fetching voice query response:', error);
+            const errorText = "There was an error communicating with the system.";
+            output.textContent = errorText;
+            speak(errorText);
+        }
+    };
+
+    // Handle button click
     btn.addEventListener("click", () => {
-        voiceActive = !voiceActive;
-        panel.classList.toggle("active", voiceActive);
-        btn.classList.toggle("listening", voiceActive);
-
-        if (voiceActive) {
-            const msg = new SpeechSynthesisUtterance("Hello! I'm Sol, your assistant. Ask me anything.");
-            window.speechSynthesis.speak(msg);
-        } else {
-            window.speechSynthesis.cancel();
+        // If recognition is not active, start it
+        if (!voiceActive) {
+            voiceActive = true;
+            recognition.start();
+        } 
+        // If it is active, stop it
+        else {
+            recognition.stop();
         }
     });
 }
 
-// Live data updates every 5 seconds
+function speak(text) {
+    if (speechSynthesis.speaking) {
+        speechSynthesis.cancel();
+    }
+    const utterance = new SpeechSynthesisUtterance(text);
+    speechSynthesis.speak(utterance);
+}
+
+// Function to update live data and charts
 function updateData() {
-    fetch('http://localhost:5000/api/solar-data')
+    if (currentChartMode === 'current') {
+        fetch('http://127.0.0.1:5000/api/solar-data')
+            .then(res => res.json())
+            .then(data => {
+                // Update stats
+                document.getElementById('genValue').textContent = `${data.generation} kW`;
+                document.getElementById('usageValue').textContent = `${data.usage} kWh`;
+                document.getElementById('batteryValue').textContent = `${data.battery}%`;
+                document.getElementById('co2Value').textContent = `${data.co2_saved} kg`;
+
+                // Update energyChart with a dynamic "live" effect
+                dataHistory.push(data);
+                if (dataHistory.length > 24) {
+                    dataHistory.shift(); // Keep only the last 24 data points
+                }
+
+                const generationData = dataHistory.map(d => d.generation);
+                const usageData = dataHistory.map(d => d.usage);
+                const labels = dataHistory.map((_, i) => `Point ${i + 1}`);
+
+                energyChart.data.labels = labels;
+                energyChart.data.datasets[0].data = generationData;
+                energyChart.data.datasets[1].data = usageData;
+                energyChart.update();
+
+                // Update map weather
+                initMap(data.weather);
+            })
+            .catch(error => {
+                console.error('Error fetching solar data:', error);
+            });
+    }
+}
+
+// Function to fetch and show prediction graph
+function showPredictionGraph() {
+    fetch('http://127.0.0.1:5000/api/predict')
         .then(res => res.json())
         .then(data => {
-            // Update stats
-            document.querySelectorAll('.stat-card .value')[0].textContent = `${data.generation} kW`;
-            document.querySelectorAll('.stat-card .value')[1].textContent = `${(data.usage * 3).toFixed(1)} kWh`;
-            document.querySelectorAll('.stat-card .value')[2].textContent = `${data.battery}%`;
-            document.querySelectorAll('.stat-card .value')[3].textContent = `${data.co2_saved} kg`;
-
-            // Update energyChart
-            const now = new Date().getHours();
-            energyChart.data.datasets[0].data[now] = data.generation;
-            energyChart.data.datasets[1].data[now] = data.usage;
+            energyChart.data.labels = data.labels;
+            energyChart.data.datasets[0].data = data.generation;
+            energyChart.data.datasets[0].label = 'Predicted Generation (kW)';
+            energyChart.data.datasets[1].data = data.demand;
+            energyChart.data.datasets[1].label = 'Predicted Demand (kW)';
             energyChart.update();
-
-            // Update map weather
-            initMap(data.weather);
+        })
+        .catch(error => {
+            console.error('Error fetching prediction data:', error);
         });
+}
+
+// Function to switch between chart modes
+function showChart(mode) {
+    currentChartMode = mode;
+    const buttons = document.querySelectorAll('.time-filter button');
+    buttons.forEach(btn => btn.classList.remove('active'));
+    document.querySelector(`.time-filter button[onclick="showChart('${mode}')"]`).classList.add('active');
+
+    clearInterval(currentInterval); // Stop the live data interval
+
+    if (mode === 'current') {
+        // Reset chart data for live view
+        energyChart.data.labels = [];
+        energyChart.data.datasets[0].data = [];
+        energyChart.data.datasets[0].label = 'Generation (kW)';
+        energyChart.data.datasets[1].data = [];
+        energyChart.data.datasets[1].label = 'Usage (kW)';
+        energyChart.update();
+        dataHistory = [];
+        currentInterval = setInterval(updateData, 5000);
+    } else if (mode === 'prediction') {
+        showPredictionGraph();
+    }
+}
+
+// New simulation functions
+function simulateWeather() {
+    const weather = document.getElementById('weather-select').value;
+    fetch('http://127.0.0.1:5000/api/simulate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ scenario: 'weather', weather: weather })
+    })
+    .then(res => res.json())
+    .then(data => {
+        // Update stats and map based on simulation response
+        document.getElementById('genValue').textContent = `${data.generation} kW`;
+        document.getElementById('usageValue').textContent = `${data.usage} kWh`;
+        document.getElementById('batteryValue').textContent = `${data.battery}%`;
+        document.getElementById('co2Value').textContent = `${data.co2_saved} kg`;
+        initMap(data.weather);
+        customAlert(`Simulation applied: Weather changed to ${weather}.`);
+    })
+    .catch(error => {
+        console.error('Error simulating weather:', error);
+        customAlert('Error applying weather simulation.');
+    });
+}
+
+function toggleOutage() {
+    const outageButton = document.getElementById('outage-toggle');
+    const isOutageActive = outageButton.classList.contains('off');
+    const scenario = isOutageActive ? 'outage' : 'restore';
+    
+    fetch('http://127.0.0.1:5000/api/simulate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ scenario: scenario })
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (scenario === 'outage') {
+            document.getElementById('genValue').textContent = `0 kW`;
+            document.getElementById('usageValue').textContent = `${data.usage} kWh`;
+            document.getElementById('batteryValue').textContent = `${data.battery}%`;
+            document.getElementById('co2Value').textContent = `0 kg`;
+            outageButton.textContent = 'End Grid Outage';
+            outageButton.classList.remove('off');
+            customAlert('Grid Outage Simulated. System is now on battery power.');
+        } else {
+            // Restore normal data flow
+            updateData();
+            outageButton.textContent = 'Simulate Grid Outage';
+            outageButton.classList.add('off');
+            customAlert('Grid connection restored.');
+        }
+    })
+    .catch(error => {
+        console.error('Error simulating outage:', error);
+        customAlert('Error simulating grid outage.');
+    });
 }
 
 // Init everything
 window.addEventListener('DOMContentLoaded', () => {
     initDashboardCharts();
     initVoiceAssistant();
+    // Start with live data
+    currentInterval = setInterval(updateData, 5000);
     updateData();
-    setInterval(updateData, 5000);
 });
 </script>
-
-
 </body>
 </html>

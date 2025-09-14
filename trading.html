@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SolarSense | Energy Trading</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --cosmic-deep: #0A0E17;
+            --solar-flare: #FF4D00;
+            --energy-core: #FFB800;
+            --quantum-teal: #00E3CC;
+            --starlight: rgba(255,255,255,0.9);
+            --glass-white: rgba(255,255,255,0.1);
+            --glass-border: rgba(255,255,255,0.2);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Open Sans', sans-serif;
+            background:
+                radial-gradient(circle at 20% 30%, rgba(255, 180, 0, 0.15) 0%, transparent 25%),
+                radial-gradient(circle at 80% 70%, rgba(0, 227, 204, 0.15) 0%, transparent 25%),
+                linear-gradient(to bottom, #0A0E17, #0F1A2F);
+            color: var(--starlight);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none"><circle cx="50" cy="50" r="40" fill="none" stroke="%23FF6B35" stroke-width="0.5" stroke-opacity="0.3"/></svg>');
+            background-size: 50px 50px;
+            opacity: 0.3;
+            z-index: -1;
+            animation: solarPulse 20s infinite alternate;
+        }
+
+        @keyframes solarPulse {
+            0% { opacity: 0.1; transform: scale(0.95); }
+            100% { opacity: 0.4; transform: scale(1.05); }
+        }
+
+        .dashboard-container {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            background: rgba(10, 14, 23, 0.8);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-right: 1px solid var(--glass-border);
+            padding: 2rem 1.5rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            margin-bottom: 3rem;
+            padding: 0 0.5rem;
+        }
+
+        .logo-icon {
+            font-size: 2rem;
+            color: var(--energy-core);
+            margin-right: 1rem;
+            text-shadow: 0 0 15px rgba(255, 180, 0, 0.5);
+        }
+
+        .logo-text {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(to right, var(--energy-core), var(--solar-flare));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .nav-menu {
+            list-style: none;
+            padding: 0;
+        }
+
+        .nav-item {
+            margin-bottom: 0.75rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 180, 0, 0.1), transparent);
+            transition: 0.5s;
+        }
+
+        .nav-item:hover::before {
+            left: 100%;
+        }
+
+        .nav-item.active {
+            background: linear-gradient(90deg, rgba(255, 180, 0, 0.1), transparent);
+            border-left: 3px solid var(--energy-core);
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            color: var(--starlight);
+            text-decoration: none;
+            padding: 0.8rem 1rem;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+
+        .nav-link i {
+            margin-right: 1rem;
+            width: 20px;
+            text-align: center;
+            font-size: 1.1rem;
+        }
+
+        .nav-item.active .nav-link {
+            color: var(--energy-core);
+        }
+
+        .nav-item:hover .nav-link {
+            transform: translateX(5px);
+        }
+
+        /* Main Content Styles */
+        .main-content {
+            padding: 2rem 3rem;
+            position: relative;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .page-title h2 {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: var(--starlight);
+            margin-bottom: 0.5rem;
+        }
+
+        .page-title p {
+            color: rgba(255,255,255,0.7);
+            font-size: 0.95rem;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--energy-core);
+        }
+
+        .user-name {
+            font-weight: 600;
+        }
+
+        .notification-btn {
+            background: none;
+            border: none;
+            color: var(--starlight);
+            font-size: 1.2rem;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--solar-flare);
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Stats Cards */
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .stat-card {
+            background: var(--glass-white);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 1.5rem;
+            border: 1px solid var(--glass-border);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 70% 30%, rgba(255, 180, 0, 0.05), transparent 50%);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .stat-card h3 {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: rgba(255,255,255,0.7);
+            margin-bottom: 0.8rem;
+        }
+
+        .stat-card .value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin: 0.5rem 0;
+            font-family: 'Montserrat', sans-serif;
+            background: linear-gradient(to right, var(--starlight), var(--quantum-teal));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .stat-card .trend {
+            display: flex;
+            align-items: center;
+            font-size: 0.85rem;
+        }
+
+        .trend.up {
+            color: var(--quantum-teal);
+        }
+
+        .trend.down {
+            color: #FF6B6B;
+        }
+
+        .trend i {
+            margin-right: 0.5rem;
+        }
+
+        /* Trading Section */
+        .trading-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+
+        @media (max-width: 1200px) {
+            .trading-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .trading-card {
+            background: var(--glass-white);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 1.5rem;
+            border: 1px solid var(--glass-border);
+            transition: all 0.3s ease;
+        }
+
+        .trading-card:hover {
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .trading-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .trading-header h3 {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1.1rem;
+            color: var(--starlight);
+            display: flex;
+            align-items: center;
+        }
+
+        .trading-header h3 i {
+            margin-right: 0.8rem;
+            color: var(--energy-core);
+        }
+
+        .trading-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .trading-stat {
+            text-align: center;
+            padding: 1rem;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+        }
+
+        .trading-stat h4 {
+            font-size: 0.9rem;
+            color: rgba(255,255,255,0.7);
+            margin-bottom: 0.5rem;
+        }
+
+        .trading-stat .value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            font-family: 'Montserrat', sans-serif;
+            background: linear-gradient(to right, var(--starlight), var(--quantum-teal));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        /* Trading Form */
+        .trading-form {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            padding: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--starlight);
+            font-weight: 600;
+        }
+
+        .form-group select, .form-group input {
+            width: 100%;
+            padding: 0.8rem;
+            border-radius: 8px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--glass-border);
+            color: var(--starlight);
+            font-family: 'Open Sans', sans-serif;
+        }
+
+        .trade-btn {
+            background: linear-gradient(135deg, var(--energy-core), var(--solar-flare));
+            color: var(--cosmic-deep);
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-family: 'Montserrat', sans-serif;
+            margin-top: 1rem;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+        
+        .trade-actions {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .trade-actions button {
+            flex: 1;
+            background: linear-gradient(135deg, var(--quantum-teal), var(--energy-core));
+            color: var(--cosmic-deep);
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-family: 'Montserrat', sans-serif;
+            margin-top: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .trade-actions button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 227, 204, 0.4);
+        }
+        
+        .trade-actions .sell-btn {
+            background: linear-gradient(135deg, var(--energy-core), var(--solar-flare));
+        }
+        
+        .trade-actions .sell-btn:hover {
+            box-shadow: 0 5px 15px rgba(255, 107, 53, 0.4);
+        }
+
+        /* Trading History */
+        .history-container {
+            background: var(--glass-white);
+            backdrop-filter: blur(10px);
+           -webkit-backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 1.5rem;
+            border: 1px solid var(--glass-border);
+            margin-bottom: 2.5rem;
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .history-header h3 {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1.1rem;
+            color: var(--starlight);
+            display: flex;
+            align-items: center;
+        }
+
+        .history-header h3 i {
+            margin-right: 0.8rem;
+            color: var(--energy-core);
+        }
+
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .history-table th, .history-table td {
+            padding: 0.8rem;
+            text-align: left;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .history-table th {
+            color: rgba(255,255,255,0.7);
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .history-table td {
+            color: var(--starlight);
+            font-size: 0.9rem;
+        }
+
+        .trade-type {
+            display: inline-block;
+            padding: 0.2rem 0.6rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .trade-buy {
+            background-color: rgba(0, 227, 204, 0.2);
+            color: var(--quantum-teal);
+        }
+
+        .trade-sell {
+            background-color: rgba(255, 180, 0, 0.2);
+            color: var(--energy-core);
+        }
+
+        /* Market Overview */
+        .market-container {
+            background: var(--glass-white);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 1.5rem;
+            border: 1px solid var(--glass-border);
+        }
+
+        .market-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .market-header h3 {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1.1rem;
+            color: var(--starlight);
+            display: flex;
+            align-items: center;
+        }
+
+        .market-header h3 i {
+            margin-right: 0.8rem;
+            color: var(--energy-core);
+        }
+
+        .market-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .market-stat {
+            text-align: center;
+            padding: 1rem;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+        }
+
+        .market-stat h4 {
+            font-size: 0.9rem;
+            color: rgba(255,255,255,0.7);
+            margin-bottom: 0.5rem;
+        }
+
+        .market-stat .value {
+            font-size: 1.2rem;
+            font-weight: 700;
+            font-family: 'Montserrat', sans-serif;
+            background: linear-gradient(to right, var(--starlight), var(--quantum-teal));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .market-chart {
+            height: 200px;
+            position: relative;
+        }
+        
+        /* Custom Alert Box */
+        .custom-alert {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            padding: 20px;
+            background: #111;
+            color: #fff;
+            border: 2px solid #FFB800;
+            border-radius: 10px;
+            z-index: 1000;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.5);
+            font-family: 'Open Sans', sans-serif;
+            text-align: center;
+            max-width: 80%;
+            display: none; /* Initially hidden */
+        }
+        
+        /* Responsive Adjustments */
+        @media (max-width: 992px) {
+            .dashboard-container {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                display: none;
+            }
+
+            .main-content {
+                padding: 1.5rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .stats-container {
+                grid-template-columns: 1fr;
+            }
+
+            .trading-container {
+                grid-template-columns: 1fr;
+            }
+
+            .trading-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .market-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .history-table {
+                display: block;
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-solar-panel"></i>
+                </div>
+                <div class="logo-text">SolarSense</div>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="dashboard.html" class="nav-link">
+                        <i class="fas fa-chart-line"></i>
+                        Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="analytics.html" class="nav-link">
+                        <i class="fas fa-chart-pie"></i>
+                        Analytics
+                    </a>
+                </li>
+                <li class="nav-item active">
+                    <a href="trading.html" class="nav-link">
+                        <i class="fas fa-exchange-alt"></i>
+                        Energy Trading
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="impact.html" class="nav-link">
+                        <i class="fas fa-leaf"></i>
+                        Environmental Impact
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="emergency.html" class="nav-link">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        Emergency System
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="maintenance.html" class="nav-link">
+                        <i class="fas fa-tools"></i>
+                        Maintenance
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="settings.html"class="nav-link">
+                        <i class="fas fa-cog"></i>
+                        Settings
+                    </a>
+                </li>
+            </ul>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <div class="header">
+                <div class="page-title">
+                    <h2>Energy Trading Platform</h2>
+                    <p>Buy and sell solar energy in the decentralized marketplace</p>
+                </div>
+                <div class="user-profile">
+                    <button class="notification-btn">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-badge">2</span>
+                    </button>
+                    <img src="https://randomuser.me/api/portraits/women/44.jpg" alt="User" class="user-avatar">
+                    <span class="user-name">MRS.AS</span>
+                </div>
+            </div>
+
+            <!-- New: Trading Balance Section -->
+            <div class="stats-container">
+                <div class="stat-card">
+                    <h3>Energy Sold</h3>
+                    <p class="value" id="soldEnergyValue">0 kWh</p>
+                    <div class="trend up">
+                        <i class="fas fa-arrow-up"></i>
+                        <span>Today</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <h3>Energy Bought</h3>
+                    <p class="value" id="boughtEnergyValue">0 kWh</p>
+                    <div class="trend down">
+                        <i class="fas fa-arrow-down"></i>
+                        <span>Today</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <h3>Trading Credits</h3>
+                    <p class="value" id="creditBalanceValue">0 $</p>
+                    <div class="trend up">
+                        <i class="fas fa-arrow-up"></i>
+                        <span>Balance</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <h3>Available Energy</h3>
+                    <p class="value" id="availableEnergyValue">0 kWh</p>
+                    <div class="trend up">
+                        <i class="fas fa-arrow-up"></i>
+                        <span>Ready to trade</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Trading Section -->
+            <div class="trading-container">
+                <div class="trading-card">
+                    <div class="trading-header">
+                        <h3><i class="fas fa-coins"></i> Trading Actions</h3>
+                    </div>
+                    <div class="trading-form">
+                        <div class="form-group">
+                            <label for="tradeAmount">Enter Amount (kWh)</label>
+                            <input type="number" id="tradeAmount" min="0.1" step="0.1" value="1.0">
+                        </div>
+                        <div class="trade-actions">
+                            <button id="sellEnergyBtn" class="sell-btn">Sell Energy</button>
+                            <button id="buyEnergyBtn" class="buy-btn">Buy Energy</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="trading-card">
+                    <div class="trading-header">
+                        <h3><i class="fas fa-chart-line"></i> Market Overview</h3>
+                    </div>
+                    <div class="market-stats">
+                        <div class="market-stat">
+                            <h4>24h Volume</h4>
+                            <p class="value">142 kWh</p>
+                        </div>
+                        <div class="market-stat">
+                            <h4>24h Trades</h4>
+                            <p class="value">87</p>
+                        </div>
+                        <div class="market-stat">
+                            <h4>Avg. Price</h4>
+                            <p class="value">0.15 ETH</p>
+                        </div>
+                        <div class="market-stat">
+                            <h4>Market Cap</h4>
+                            <p class="value">2.1K ETH</p>
+                        </div>
+                    </div>
+                    <div class="market-chart">
+                        <canvas id="marketChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- New: Trading History Table -->
+            <div class="history-container">
+                <div class="history-header">
+                    <h3><i class="fas fa-history"></i> Trading History</h3>
+                </div>
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th>Date/Time</th>
+                            <th>Action</th>
+                            <th>Amount (kWh)</th>
+                            <th>Credits</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyTableBody">
+                        <!-- History will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+            
+        </main>
+    </div>
+    
+    <!-- Custom Alert Box -->
+    <div id="customAlert" class="custom-alert">
+        <p id="alertMessage"></p>
+    </div>
+
+    <!-- Chart.js and custom JS -->
+<script>
+    let marketChart;
+    let currentPrice = 0.2; // A simple variable to simulate market price
+
+    const customAlert = (message) => {
+        const alertBox = document.getElementById('customAlert');
+        const alertMsg = document.getElementById('alertMessage');
+        alertMsg.textContent = message;
+        alertBox.style.display = 'block';
+        setTimeout(() => {
+            alertBox.style.display = 'none';
+        }, 3000);
+    };
+
+    // Initialize market chart
+    function initMarketChart() {
+        const ctx = document.getElementById('marketChart').getContext('2d');
+        marketChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                datasets: [{
+                    label: 'Energy Price ($)',
+                    data: [0.18, 0.20, 0.19, 0.22, 0.23, 0.21, 0.22],
+                    borderColor: '#00E3CC',
+                    backgroundColor: 'rgba(0, 227, 204, 0.1)',
+                    tension: 0.3,
+                    fill: true
+                }]
+            },
+            options: {
+                plugins: { 
+                    legend: { 
+                        labels: { color: '#fff' } 
+                    } 
+                },
+                scales: {
+                    x: { 
+                        ticks: { color: '#fff' }, 
+                        grid: { color: 'rgba(255,255,255,0.1)' } 
+                    },
+                    y: { 
+                        ticks: { color: '#fff' }, 
+                        grid: { color: 'rgba(255,255,255,0.1)' },
+                        title: {
+                            display: true,
+                            text: '$',
+                            color: '#fff'
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    // Function to fetch and update all trading data
+    async function updateTradingData() {
+        // Fetch trading status
+        try {
+            const statusRes = await fetch('http://127.0.0.1:5000/api/trading-status');
+            const statusData = await statusRes.json();
+            document.getElementById('soldEnergyValue').textContent = `${statusData.sold} kWh`;
+            document.getElementById('boughtEnergyValue').textContent = `${statusData.bought} kWh`;
+            document.getElementById('creditBalanceValue').textContent = `${statusData.credits} $`;
+            document.getElementById('availableEnergyValue').textContent = `${statusData.wallet.available} kWh`;
+        } catch (error) {
+            console.error('Error fetching trading status:', error);
+            customAlert('Error fetching trading status.');
+        }
+
+        // Fetch trading history
+        try {
+            const historyRes = await fetch('http://127.0.0.1:5000/api/trading-history');
+            const historyData = await historyRes.json();
+            const tableBody = document.getElementById('historyTableBody');
+            tableBody.innerHTML = ''; // Clear existing rows
+            historyData.forEach(trade => {
+                const row = `
+                    <tr>
+                        <td>${trade.time}</td>
+                        <td><span class="trade-type trade-${trade.action}">${trade.action.charAt(0).toUpperCase() + trade.action.slice(1)}</span></td>
+                        <td>${trade.amount} kWh</td>
+                        <td>${trade.action === 'sell' ? '+' : '-'}${Math.abs(trade.credits)} $</td>
+                    </tr>
+                `;
+                tableBody.innerHTML += row;
+            });
+        } catch (error) {
+            console.error('Error fetching trading history:', error);
+            customAlert('Error fetching trading history.');
+        }
+    }
+
+    // Function to handle Buy/Sell actions
+    async function handleTrade(action) {
+        const amountInput = document.getElementById('tradeAmount');
+        const amount = parseFloat(amountInput.value);
+
+        if (isNaN(amount) || amount <= 0) {
+            customAlert("Please enter a valid amount to trade.");
+            return;
+        }
+
+        try {
+            const response = await fetch('http://127.0.0.1:5000/api/trade', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: action, amount: amount })
+            });
+            const data = await response.json();
+            if (response.ok) {
+                customAlert(data.message);
+                updateTradingData(); // Refresh the data on success
+            } else {
+                customAlert(`Trade failed: ${data.message}`);
+            }
+        } catch (error) {
+            console.error('Error executing trade:', error);
+            customAlert('There was an error executing the trade.');
+        }
+    }
+
+    // Event Listeners
+    document.getElementById('sellEnergyBtn').addEventListener('click', () => handleTrade('sell'));
+    document.getElementById('buyEnergyBtn').addEventListener('click', () => handleTrade('buy'));
+
+    // Initial load
+    window.addEventListener('DOMContentLoaded', () => {
+        initMarketChart();
+        updateTradingData();
+        setInterval(updateTradingData, 30000); // Update data every 30 seconds
+    });
+</script>
+</body>
+</html>

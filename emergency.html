@@ -577,6 +577,67 @@
             font-weight: 600;
         }
         
+        .emergency-log {
+            background: var(--glass-white);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 1.5rem;
+            border: 1px solid var(--glass-border);
+            margin-top: 2.5rem;
+        }
+
+        .emergency-log h3 {
+            font-family: 'Montserrat', sans-serif;
+            color: var(--starlight);
+            margin-top: 0;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+        }
+        
+        .emergency-log h3 i {
+            margin-right: 0.8rem;
+            color: var(--energy-core);
+        }
+
+        .log-item {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .log-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .log-item .icon {
+            font-size: 1.5rem;
+            margin-right: 1rem;
+            color: var(--alert-red);
+            flex-shrink: 0;
+        }
+        
+        .log-item .log-content {
+            flex-grow: 1;
+        }
+
+        .log-item h4 {
+            margin: 0 0 0.2rem;
+            font-size: 1rem;
+            color: var(--starlight);
+        }
+
+        .log-item p {
+            margin: 0;
+            font-size: 0.9rem;
+            color: rgba(255,255,255,0.7);
+        }
+        
         .voice-alert {
             position: fixed;
             bottom: 2rem;
@@ -681,6 +742,24 @@
             background: var(--quantum-teal);
             color: var(--cosmic-deep);
         }
+        
+        .custom-alert {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            padding: 20px;
+            background: #111;
+            color: #fff;
+            border: 2px solid var(--energy-core);
+            border-radius: 10px;
+            z-index: 1000;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.5);
+            font-family: 'Open Sans', sans-serif;
+            text-align: center;
+            max-width: 80%;
+            display: none;
+        }
 
         /* Responsive Adjustments */
         @media (max-width: 992px) {
@@ -729,6 +808,12 @@
                     <a href="analytics.html" class="nav-link">
                         <i class="fas fa-chart-pie"></i>
                         Analytics
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="trading.html" class="nav-link">
+                        <i class="fas fa-exchange-alt"></i>
+                        Energy Trading
                     </a>
                 </li>
                 <li class="nav-item">
@@ -840,39 +925,16 @@
                 </div>
             </div>
             
-            <div class="scenario-simulator">
-                <h3><i class="fas fa-viruses"></i> Disaster Scenario Simulator</h3>
-                <p>Test your system's resilience against different disaster scenarios.</p>
-                
-                <div class="scenarios">
-                    <div class="scenario" data-type="storm">
-                        <i class="fas fa-wind"></i>
-                        <span>Storm</span>
-                    </div>
-                    <div class="scenario" data-type="heatwave">
-                        <i class="fas fa-sun"></i>
-                        <span>Heatwave</span>
-                    </div>
-                    <div class="scenario" data-type="earthquake">
-                        <i class="fas fa-mountain"></i>
-                        <span>Earthquake</span>
-                    </div>
-                    <div class="scenario" data-type="pandemic">
-                        <i class="fas fa-virus"></i>
-                        <span>Pandemic</span>
-                    </div>
-                    <div class="scenario" data-type="cyberattack">
-                        <i class="fas fa-lock"></i>
-                        <span>Cyberattack</span>
-                    </div>
-                </div>
-                
-                <div class="simulation-results">
-                    <h4>Resilience Analysis</h4>
-                    <p>Select a scenario to see how your system would perform.</p>
-                    
-                    <div class="result-stats" id="scenarioResults">
-                        <!-- Results will be inserted here by JavaScript -->
+            <div class="emergency-log">
+                <h3><i class="fas fa-history"></i> Event Log</h3>
+                <div id="eventLogContainer">
+                    <!-- Log entries will be populated by JavaScript -->
+                    <div class="log-item">
+                        <i class="fas fa-info-circle icon"></i>
+                        <div class="log-content">
+                            <h4>System Initialized</h4>
+                            <p>All systems online and ready. Status: Normal.</p>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -881,7 +943,7 @@
                 <h3><i class="fas fa-network-wired"></i> Neighborhood Solar Network</h3>
                 <p>Connect with other solar users in your area during extended outages to share resources and information.</p>
                 
-                <div class="network-map"></div>
+                <div class="network-map" id="solarMapContainer"></div>
                 
                 <div class="network-actions">
                     <button class="network-btn sos-btn">
@@ -899,163 +961,199 @@
                     <strong>EMERGENCY ALERT:</strong> Grid power failure detected. Switching to solar backup power.
                 </div>
             </div>
+            
+            <div id="customAlert" class="custom-alert">
+                <p id="alertMessage"></p>
+            </div>
         </main>
     </div>
     
-    <!-- Voice Assistant same as dashboard -->
-    
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script>
-    const statusPanel = document.getElementById('statusPanel');
-    const normalBtn = document.getElementById('normalBtn');
-    const warningBtn = document.getElementById('warningBtn');
-    const emergencyBtn = document.getElementById('emergencyBtn');
-    const voiceAlert = document.getElementById('voiceAlert');
-    const scenarioElements = document.querySelectorAll('.scenario');
-    const scenarioResults = document.getElementById('scenarioResults');
+    <script>
+        const statusPanel = document.getElementById('statusPanel');
+        const normalBtn = document.getElementById('normalBtn');
+        const warningBtn = document.getElementById('warningBtn');
+        const emergencyBtn = document.getElementById('emergencyBtn');
+        const voiceAlert = document.getElementById('voiceAlert');
+        const eventLogContainer = document.getElementById('eventLogContainer');
+        const mapDiv = document.getElementById('solarMapContainer');
+        let solarMap;
+        let userMarkers = {};
+        let energyFlowPolyline = null;
+        let simulatedUsers = [
+            { id: "User A", lat: 17.42, lon: 78.48 },
+            { id: "User B", lat: 17.39, lon: 78.49 },
+            { id: "User C", lat: 17.38, lon: 78.44 }
+        ];
 
-    const scenarios = {
-        storm: {
-            title: "Severe Storm Scenario",
-            stats: [
-                { label: "Solar Generation", value: "40-60% of normal", icon: "fa-solar-panel", status: "warning" },
-                { label: "Battery Duration", value: "12 hours", icon: "fa-battery-full", status: "warning" },
-                { label: "System Integrity", value: "Potential damage", icon: "fa-shield-alt", status: "warning" },
-                { label: "Recommendation", value: "Secure panels, conserve energy", icon: "fa-lightbulb", status: "info" }
-            ]
-        },
-        heatwave: {
-            title: "Heatwave Scenario",
-            stats: [
-                { label: "Solar Generation", value: "110% of normal", icon: "fa-solar-panel", status: "good" },
-                { label: "Battery Duration", value: "Reduced by 20%", icon: "fa-battery-full", status: "warning" },
-                { label: "System Integrity", value: "Overheating risk", icon: "fa-shield-alt", status: "warning" },
-                { label: "Recommendation", value: "Monitor battery temp", icon: "fa-lightbulb", status: "info" }
-            ]
-        },
-        earthquake: {
-            title: "Earthquake Scenario",
-            stats: [
-                { label: "Solar Generation", value: "30-50% of normal", icon: "fa-solar-panel", status: "bad" },
-                { label: "Battery Duration", value: "8 hours", icon: "fa-battery-full", status: "bad" },
-                { label: "System Integrity", value: "Severe damage", icon: "fa-shield-alt", status: "bad" },
-                { label: "Recommendation", value: "Full system inspection", icon: "fa-lightbulb", status: "info" }
-            ]
-        },
-        pandemic: {
-            title: "Pandemic Scenario",
-            stats: [
-                { label: "Solar Generation", value: "Normal", icon: "fa-solar-panel", status: "good" },
-                { label: "Battery Duration", value: "Normal", icon: "fa-battery-full", status: "good" },
-                { label: "System Integrity", value: "Secure", icon: "fa-shield-alt", status: "good" },
-                { label: "Recommendation", value: "Prepare for self-sufficiency", icon: "fa-lightbulb", status: "info" }
-            ]
-        },
-        cyberattack: {
-            title: "Cyberattack Scenario",
-            stats: [
-                { label: "Solar Generation", value: "Manual mode only", icon: "fa-solar-panel", status: "warning" },
-                { label: "Battery Duration", value: "Normal", icon: "fa-battery-full", status: "good" },
-                { label: "System Integrity", value: "Isolate from network", icon: "fa-shield-alt", status: "warning" },
-                { label: "Recommendation", value: "Disconnect internet", icon: "fa-lightbulb", status: "info" }
-            ]
-        }
-    };
+        const customAlert = (message) => {
+            const alertBox = document.getElementById('customAlert');
+            const alertMsg = document.getElementById('alertMessage');
+            alertMsg.textContent = message;
+            alertBox.style.display = 'block';
+            setTimeout(() => {
+                alertBox.style.display = 'none';
+            }, 3000);
+        };
 
-    function renderScenario(type) {
-        const data = scenarios[type];
-        let html = `<div class="result-stat" style="grid-column: 1 / -1">
-            <h5>Scenario</h5><p>${data.title}</p></div>`;
-        data.stats.forEach(stat => {
-            let color = stat.status === 'good' ? 'var(--quantum-teal)' :
-                        stat.status === 'warning' ? 'var(--energy-core)' :
-                        stat.status === 'bad' ? 'var(--alert-red)' : 'white';
-            html += `<div class="result-stat">
-                <h5><i class="fas ${stat.icon}" style="color:${color};margin-right:5px"></i>${stat.label}</h5>
-                <p style="color:${color}">${stat.value}</p>
-            </div>`;
-        });
-        scenarioResults.innerHTML = html;
-    }
-
-    scenarioElements.forEach(el => {
-        el.addEventListener('click', () => {
-            scenarioElements.forEach(s => s.classList.remove('active'));
-            el.classList.add('active');
-            renderScenario(el.dataset.type);
-        });
-    });
-    document.querySelector('.scenario').click();
-
-    function setStatus(mode) {
-        let icon = '', title = '', msg = '', colorClass = '';
-        if (mode === 'normal') {
-            icon = 'fa-check-circle';
-            title = 'System Normal';
-            msg = 'All systems operating within normal parameters.';
-            colorClass = 'status-normal';
-        } else if (mode === 'warning') {
-            icon = 'fa-exclamation-triangle';
-            title = 'System Warning';
-            msg = 'Grid instability detected. Monitoring systems.';
-            colorClass = 'status-warning';
-        } else {
-            icon = 'fa-bolt';
-            title = 'EMERGENCY MODE';
-            msg = 'Grid failure detected. Running on solar backup.';
-            colorClass = 'status-emergency';
-        }
-
-        statusPanel.className = `emergency-status ${colorClass}`;
-        statusPanel.innerHTML = `
-            <div class="status-icon"><i class="fas ${icon}"></i></div>
-            <h2 class="status-title">${title}</h2>
-            <p class="status-message">${msg}</p>
-            <div class="status-details">
-                <div class="status-detail"><h4>Grid Status</h4><p><i class="fas fa-circle ${mode === 'emergency' ? 'status-off' : mode === 'warning' ? 'status-standby' : 'status-on'}"></i> ${mode === 'emergency' ? 'Offline' : mode === 'warning' ? 'Unstable' : 'Online'}</p></div>
-                <div class="status-detail"><h4>Battery Reserve</h4><p>78% capacity (12.4 kWh)</p>
-                    <div class="battery-level"><div class="battery-fill" style="width:78%"></div></div>
-                </div>
-                <div class="status-detail"><h4>Backup Duration</h4><p>Estimated 18 hours</p></div>
-            </div>`;
-
-        if (mode === 'emergency') {
-            voiceAlert.classList.add('show');
-            setTimeout(() => voiceAlert.classList.remove('show'), 5000);
-            if ('speechSynthesis' in window) {
-                const utterance = new SpeechSynthesisUtterance("Emergency alert: Grid power failure detected. Switching to solar backup.");
-                window.speechSynthesis.speak(utterance);
+        // --- Emergency Simulation Handlers ---
+        function setStatus(mode) {
+            let icon = '', title = '', msg = '', colorClass = '';
+            let gridStatus = '';
+            if (mode === 'normal') {
+                icon = 'fa-check-circle';
+                title = 'System Normal';
+                msg = 'All systems operating within normal parameters.';
+                colorClass = 'status-normal';
+                gridStatus = 'Online and stable';
+            } else if (mode === 'warning') {
+                icon = 'fa-exclamation-triangle';
+                title = 'System Warning';
+                msg = 'Grid instability detected. Monitoring systems.';
+                colorClass = 'status-warning';
+                gridStatus = 'Unstable';
+            } else {
+                icon = 'fa-bolt';
+                title = 'EMERGENCY MODE';
+                msg = 'Grid failure detected. Running on solar backup.';
+                colorClass = 'status-emergency';
+                gridStatus = 'Offline';
             }
-        } else {
-            voiceAlert.classList.remove('show');
+
+            statusPanel.className = `emergency-status ${colorClass}`;
+            statusPanel.innerHTML = `
+                <div class="status-icon"><i class="fas ${icon}"></i></div>
+                <h2 class="status-title">${title}</h2>
+                <p class="status-message">${msg}</p>
+                <div class="status-details">
+                    <div class="status-detail"><h4>Grid Status</h4><p><i class="fas fa-circle ${mode === 'emergency' ? 'status-off' : mode === 'warning' ? 'status-standby' : 'status-on'}"></i> ${gridStatus}</p></div>
+                    <div class="status-detail"><h4>Battery Reserve</h4><p>78% capacity (12.4 kWh)</p>
+                        <div class="battery-level"><div class="battery-fill" style="width:78%"></div></div>
+                    </div>
+                    <div class="status-detail"><h4>Backup Duration</h4><p>Estimated 18 hours</p></div>
+                </div>`;
+
+            if (mode === 'emergency') {
+                voiceAlert.classList.add('show');
+                if ('speechSynthesis' in window) {
+                    const utterance = new SpeechSynthesisUtterance("Emergency alert: Grid power failure detected. Switching to solar backup.");
+                    window.speechSynthesis.speak(utterance);
+                }
+            } else {
+                voiceAlert.classList.remove('show');
+            }
         }
-    }
+        
+        async function updateEmergencyLog() {
+            try {
+                const response = await fetch('http://127.0.0.1:5000/api/emergency-log');
+                
+                const contentType = response.headers.get("content-type");
+                if (!contentType || !contentType.includes("application/json")) {
+                    throw new Error("Did not receive JSON from the server. Check if the backend endpoint is correctly configured.");
+                }
+                
+                const logEntries = await response.json();
+                eventLogContainer.innerHTML = ''; // Clear existing log
 
-    normalBtn.onclick = () => setStatus('normal');
-    warningBtn.onclick = () => setStatus('warning');
-    emergencyBtn.onclick = () => setStatus('emergency');
+                if (logEntries.length === 0) {
+                    eventLogContainer.innerHTML = `<p>No recent events.</p>`;
+                } else {
+                    logEntries.forEach(entry => {
+                        const iconClass = entry.type === 'outage' ? 'fa-exclamation-triangle' : 'fa-info-circle';
+                        const logItem = document.createElement('div');
+                        logItem.classList.add('log-item');
+                        logItem.innerHTML = `
+                            <i class="fas ${iconClass} icon"></i>
+                            <div class="log-content">
+                                <h4>${entry.title}</h4>
+                                <p>${entry.timestamp}: ${entry.message}</p>
+                            </div>
+                        `;
+                        eventLogContainer.appendChild(logItem);
+                    });
+                }
+                // Call the function to update map visuals based on the log
+                updateMapVisuals(logEntries);
 
-    // Leaflet Map Integration
-    const mapDiv = document.querySelector('.network-map');
-    mapDiv.innerHTML = '<div id="solarMap" style="height: 100%; width: 100%"></div>';
-    const map = L.map('solarMap').setView([17.385044, 78.486671], 11); // Hyderabad
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; OpenStreetMap contributors'
-    }).addTo(map);
+            } catch (error) {
+                console.error('Error fetching emergency log:', error);
+                eventLogContainer.innerHTML = `<p>Error loading event log: ${error.message}</p>`;
+            }
+        }
+        
+        function updateMapVisuals(logEntries) {
+            // Remove previous energy flow line
+            if (energyFlowPolyline) {
+                solarMap.removeLayer(energyFlowPolyline);
+                energyFlowPolyline = null;
+            }
+            
+            // Look for the most recent energy sharing event
+            const latestShare = logEntries.find(entry => entry.title === "Energy Sharing Initiated");
+            
+            if (latestShare) {
+                const outageUser = simulatedUsers.find(u => u.id === latestShare.outage_user.id);
+                const supplierUser = simulatedUsers.find(u => u.id === latestShare.supplier_user.id);
 
-    const solarUsers = [
-        { lat: 17.42, lon: 78.48, name: "User A" },
-        { lat: 17.39, lon: 78.49, name: "User B" },
-        { lat: 17.38, lon: 78.44, name: "User C" }
-    ];
+                if (outageUser && supplierUser) {
+                    // Create a polyline to represent the energy flow
+                    const latlngs = [
+                        [supplierUser.lat, supplierUser.lon],
+                        [outageUser.lat, outageUser.lon]
+                    ];
+                    energyFlowPolyline = L.polyline(latlngs, {color: '#00E3CC', weight: 5, opacity: 0.8}).addTo(solarMap);
+                    
+                    // Animate the line
+                    const line = energyFlowPolyline._path;
+                    const length = line.getTotalLength();
+                    line.style.transition = line.style.WebkitTransition = 'none';
+                    line.style.strokeDasharray = length + ' ' + length;
+                    line.style.strokeDashoffset = length;
+                    line.getBoundingClientRect();
+                    line.style.transition = line.style.WebkitTransition = 'stroke-dashoffset 2s ease-out';
+                    line.style.strokeDashoffset = '0';
+                }
+            }
+        }
 
-    solarUsers.forEach(u => {
-        L.marker([u.lat, u.lon]).addTo(map).bindPopup(`<b>${u.name}</b><br>Nearby solar user`);
-    });
+        normalBtn.onclick = () => setStatus('normal');
+        warningBtn.onclick = () => setStatus('warning');
+        emergencyBtn.onclick = () => {
+            setStatus('emergency');
+            // This button now needs to trigger the backend simulation
+            fetch('http://127.0.0.1:5000/api/simulate', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ scenario: 'outage' })
+            }).then(() => updateEmergencyLog()).catch(err => console.error("Error simulating outage:", err));
+        };
 
-    // Button actions
-    document.querySelector('.sos-btn').onclick = () => alert("SOS Alert sent to nearby solar users.");
-    document.querySelector('.community-btn').onclick = () => alert("You have joined the Solar Community Network.");
-</script>
+        // --- Leaflet Map Integration ---
+        function initMap() {
+            if (solarMap) {
+                solarMap.remove();
+            }
+            mapDiv.innerHTML = '<div id="solarMap" style="height: 100%; width: 100%"></div>';
+            solarMap = L.map('solarMap').setView([17.385044, 78.486671], 11); // Hyderabad
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; OpenStreetMap contributors'
+            }).addTo(solarMap);
+
+            simulatedUsers.forEach(u => {
+                userMarkers[u.id] = L.marker([u.lat, u.lon]).addTo(solarMap).bindPopup(`<b>${u.id}</b><br>Solar user`);
+            });
+        }
+        
+        // --- Page Initialization ---
+        document.addEventListener('DOMContentLoaded', () => {
+            initMap();
+            updateEmergencyLog();
+            setInterval(updateEmergencyLog, 15000); // Poll log every 15 seconds
+        });
+
+        document.querySelector('.sos-btn').onclick = () => customAlert("SOS Alert sent to nearby solar users.");
+        document.querySelector('.community-btn').onclick = () => customAlert("You have joined the Solar Community Network.");
+    </script>
 </body>
 </html>

@@ -1,0 +1,50 @@
+[
+  {
+    "generation": 3.25,
+    "usage": 2.1,
+    "battery": 85.5,
+    "co2_saved": 15.3,
+    "trees_saved": 38,
+    "weather": "sunny"
+  },
+  {
+    "generation": 4.1,
+    "usage": 2.5,
+    "battery": 92.1,
+    "co2_saved": 18.2,
+    "trees_saved": 45,
+    "weather": "sunny"
+  },
+  {
+    "generation": 2.8,
+    "usage": 3.5,
+    "battery": 75.0,
+    "co2_saved": 16.8,
+    "trees_saved": 42,
+    "weather": "cloudy"
+  },
+  {
+    "generation": 1.5,
+    "usage": 4.2,
+    "battery": 60.5,
+    "co2_saved": 17.5,
+    "trees_saved": 44,
+    "weather": "cloudy"
+  },
+  {
+    "generation": 0.8,
+    "usage": 5.1,
+    "battery": 52.3,
+    "co2_saved": 18.0,
+    "trees_saved": 45,
+    "weather": "rainy"
+  },
+  {
+    "generation": 0.3,
+    "usage": 4.8,
+    "battery": 45.7,
+    "co2_saved": 18.3,
+    "trees_saved": 46,
+    "weather": "rainy"
+  }
+]
