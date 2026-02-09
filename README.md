@@ -36,7 +36,7 @@ system design, advanced analytics, and additional software features.
 - HTML, CSS, JavaScript
 - Python
 - Flask (backend)
-- MongoDB
+- MongoDB Database
   
 
 ---
